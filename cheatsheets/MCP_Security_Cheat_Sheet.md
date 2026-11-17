@@ -77,6 +77,8 @@ The LLM sees all tool descriptions from all connected servers in its context —
 - Validate and sanitize tool outputs before returning them to the LLM context — output is often used as input by other tools and can cause downstream SSRF or command injection if unsanitized.
 - Never pass raw shell commands or unsanitized file paths.
 - Protect against SSRF: MCP tools that fetch URLs based on LLM-generated parameters can be manipulated via prompt injection to access internal services (e.g., cloud metadata endpoints). Never fetch arbitrary URLs provided by the LLM without strict allowlist validation.
+- Minimize sensitive data entering the model context ([OWASP LLM02:2025](https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/)). Strip or deterministically tokenize PII, credentials, and regulated identifiers in the trusted MCP host or client boundary before sending tool arguments to untrusted servers or returning raw tool records to the LLM, keeping the token-to-value mapping in local host memory outside the model context. The [ZTDS Internet-Draft](https://datatracker.ietf.org/doc/draft-sibiryakov-ztds-protocol/) specifies a client-side surrogate tokenization format for this boundary; it is an individual work in progress, not an adopted MCP standard.
+- When a downstream tool requires the real value (such as an email recipient, database key, or payment identifier), resolve the token inside trusted host or middleware code at execution time rather than exposing the raw secret to the LLM.
 
 ### 6. Authentication, Authorization & Transport Security
 
